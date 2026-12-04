@@ -1,3 +1,10 @@
+---
+title: Real-Time Movie Recommender
+sdk: docker
+app_port: 7860
+base_path: /docs
+---
+
 # Real-time movie recommender
 
 Train on GroupLens MovieLens latest-small (September 2018) and request ten unseen movies by user ID. Training runs offline. FastAPI loads a local model snapshot at startup and ranks movies per request. Retrain and restart to incorporate new ratings.
