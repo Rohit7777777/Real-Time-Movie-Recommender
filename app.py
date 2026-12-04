@@ -8,6 +8,7 @@ if os.environ.get("SPACE_ID"):
     import torch
 
 import gradio as gr
+import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
@@ -50,7 +51,7 @@ def make_demo(engine):
             rows = engine.rank(user_id, model)
         return engine.movies.iloc[rows][["movieId", "title", "genres"]]
 
-    return gr.Interface(
+    user_demo = gr.Interface(
         fn=recommend,
         inputs=[gr.Number(value=1, precision=0, label="MovieLens user ID"),
                 gr.Radio(["als", "content"], value="als", label="Ranking model")],
@@ -58,6 +59,34 @@ def make_demo(engine):
         title="Movie recommendations",
         description="Choose a MovieLens user from 1 to 610 to see ten unseen movies. New IDs receive popular titles.",
     )
+
+    movies = engine.movies
+    movie_ids = pd.Index(movies.movieId)
+    choices = [(f"{movie.movieId} — {movie.title}", movie.movieId)
+               for movie in movies.itertuples()]
+    vectors = engine.index.reconstruct_n(0, len(movies))
+    norms = np.linalg.norm(vectors, axis=1)
+
+    def similar_movies(movie_id):
+        row = movie_ids.get_indexer([movie_id])[0]
+        if row < 0:
+            raise gr.Error("Select a movie from the list.")
+        title = movies.iloc[row].title
+        if norms[row] == 0:
+            return f"{title} — insufficient ratings for ALS similarity", movies.iloc[0:0]
+        candidates = np.flatnonzero(norms > 0)
+        candidates = candidates[candidates != row]
+        scores = (vectors @ vectors[row])[candidates] / (norms[candidates] * norms[row])
+        closest = candidates[np.argsort(-scores, kind="stable")[:10]]
+        return title, movies.iloc[closest][["movieId", "title", "genres"]]
+
+    movie_demo = gr.Interface(
+        fn=similar_movies,
+        inputs=gr.Dropdown(choices, value=1, label="Search by movie ID or title"),
+        outputs=[gr.Textbox(label="Selected movie"),
+                 gr.Dataframe(headers=["movieId", "title", "genres"], label="Similar movies (ALS)")],
+    )
+    return gr.TabbedInterface([user_demo, movie_demo], ["By user", "By movie"], title="Movie recommendations")
 
 
 if __name__ == "__main__":
