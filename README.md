@@ -44,3 +44,12 @@ MovieLens selected users with at least 20 ratings. To simulate sparse histories,
 ## API latency
 
 On the development machine, 200 sequential requests per model over one warm loopback HTTP connection yielded ALS p50/p95 of 1.49/1.90 ms and content p50/p95 of 2.88/3.68 ms. The benchmark discards warm-up requests and checks for ten distinct unseen IDs. These figures describe a single client and a catalog of 9,742 movies. Concurrent traffic and external network latency require separate measurements.
+
+## Publish on Replit
+
+1. Import the GitHub repository into Replit using branch `main`. The checked-in `.replit` selects Python 3.12.
+2. Click **Run**. The first run downloads the pinned MovieLens files, verifies their checksums, and trains the model. Open `/docs` to try the API.
+3. Choose **Publish → Autoscale** and review the plan. The build command is `bash scripts/build.sh` and the run command is `bash scripts/serve.sh`. The build needs outbound access to PyPI and raw.githubusercontent.com. Keep the generated `.venv` and `artifacts` directories in the deployment snapshot.
+4. After publishing, open `/health` on the public URL and confirm 9,742 movies. Open `/users/1/recommendations` and check for ten results.
+
+The service listens on port 3000 by default and honors the PORT environment variable. Model training happens during the deployment build. Each new server instance loads the resulting snapshot at startup. The sample data is subject to GroupLens MovieLens terms, including a permission requirement for commercial use.

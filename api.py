@@ -20,3 +20,13 @@ def recommendations(user_id: int, model: Literal["als", "content"] = "als"):
     ids = engine.rank(user_id, model)
     return {"userId": user_id, "recommendations": engine.movies.iloc[ids][
         ["movieId", "title", "genres"]].to_dict("records")}
+
+
+@app.get("/")
+def service_info():
+    return {"docs": "/docs", "example": "/users/1/recommendations"}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ready", "movies": len(app.state.model.movies)}

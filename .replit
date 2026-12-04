@@ -1,0 +1,11 @@
+modules = ["python-3.12"]
+run = "bash -c 'if [ ! -f artifacts/model.joblib ] || [ ! -x .venv/bin/python ]; then bash scripts/build.sh || exit 1; fi; exec bash scripts/serve.sh'"
+
+[deployment]
+deploymentTarget = "autoscale"
+build = ["bash", "scripts/build.sh"]
+run = ["bash", "scripts/serve.sh"]
+
+[[ports]]
+localPort = 3000
+externalPort = 80
