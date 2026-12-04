@@ -1,3 +1,11 @@
+---
+title: Real-Time Movie Recommender
+sdk: gradio
+sdk_version: 6.9.0
+python_version: "3.12"
+app_file: app.py
+---
+
 # Real-Time Movie Recommendation Engine
 
 **Offline model training · Real-time inference · ALS · FAISS · FastAPI**
@@ -373,3 +381,7 @@ The following are proposed improvements, not implemented features:
 Dataset: [GroupLens Research, University of Minnesota — MovieLens](https://grouplens.org/datasets/movielens/). Refer to the original dataset `README.txt` for attribution, redistribution and usage terms, including restrictions on commercial use.
 
 Source-code licensing is separate from dataset licensing. No source-code license is asserted in this README; consult the repository's `LICENSE` file if present. If no license has been selected, choose one before representing the source as openly licensed for reuse.
+
+## Hugging Face Spaces
+
+Choose Gradio, Blank, and the hardware labeled Free in your account. Upload the project files including the README metadata and scripts directory. Spaces installs the Gradio version from the metadata and the model dependencies from requirements.txt. The app verifies the MovieLens downloads and fits the serving model once at startup on CPU. It uses ephemeral storage. For a local run, install gradio==6.9.0 alongside the project dependencies and run `python app.py`.
